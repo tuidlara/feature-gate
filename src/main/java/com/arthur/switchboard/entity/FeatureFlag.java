@@ -25,7 +25,7 @@ public class FeatureFlag {
     private String description;
 
     @Column(nullable = false)
-    private boolean enabled;
+    private boolean enabled = false;
 
     @Column(nullable = false)
     private int rolloutPercentage;
