@@ -2,6 +2,7 @@ package com.arthur.switchboard.controller;
 
 import com.arthur.switchboard.dto.FeatureFlagRequest;
 import com.arthur.switchboard.dto.FeatureFlagResponse;
+import com.arthur.switchboard.dto.FeatureFlagUpdateRequest;
 import com.arthur.switchboard.service.FeatureFlagService;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
@@ -27,5 +28,10 @@ public class FeatureFlagController {
     @GetMapping("/{flagKey}")
     public FeatureFlagResponse getFeatureFlagByKey(@PathVariable String flagKey) {
         return featureFlagService.getFeatureFlagByKey(flagKey);
+    }
+
+    @PutMapping("/{flagKey}")
+    public FeatureFlagResponse updateFeatureFlag(@PathVariable String flagKey, @Valid @RequestBody FeatureFlagUpdateRequest request) {
+        return featureFlagService.updateFeatureFlag(flagKey, request);
     }
 }

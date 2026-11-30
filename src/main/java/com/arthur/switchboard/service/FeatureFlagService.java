@@ -2,6 +2,7 @@ package com.arthur.switchboard.service;
 
 import com.arthur.switchboard.dto.FeatureFlagRequest;
 import com.arthur.switchboard.dto.FeatureFlagResponse;
+import com.arthur.switchboard.dto.FeatureFlagUpdateRequest;
 import com.arthur.switchboard.entity.FeatureFlag;
 import com.arthur.switchboard.exception.FeatureFlagAlreadyExistsException;
 import com.arthur.switchboard.exception.FeatureFlagNotFoundException;
@@ -62,6 +63,32 @@ public class FeatureFlagService {
                 featureFlag.getRolloutPercentage(),
                 featureFlag.getCreatedAt(),
                 featureFlag.getUpdatedAt()
+        );
+    }
+
+    public FeatureFlagResponse updateFeatureFlag(String flagKey, FeatureFlagUpdateRequest request) {
+
+        FeatureFlag featureFlag = featureFlagRepository.findByFlagKey(flagKey)
+                .orElseThrow(() -> new FeatureFlagNotFoundException(
+                        "Feature flag não encontrada: " + flagKey
+                ));
+
+        featureFlag.setName(request.name());
+        featureFlag.setDescription(request.description());
+        featureFlag.setEnabled(request.enabled());
+        featureFlag.setRolloutPercentage(request.rolloutPercentage());
+
+        FeatureFlag updatedFeatureFlag = featureFlagRepository.save(featureFlag);
+
+        return new FeatureFlagResponse(
+                updatedFeatureFlag.getId(),
+                updatedFeatureFlag.getName(),
+                updatedFeatureFlag.getFlagKey(),
+                updatedFeatureFlag.getDescription(),
+                updatedFeatureFlag.isEnabled(),
+                updatedFeatureFlag.getRolloutPercentage(),
+                updatedFeatureFlag.getCreatedAt(),
+                updatedFeatureFlag.getUpdatedAt()
         );
     }
 }
