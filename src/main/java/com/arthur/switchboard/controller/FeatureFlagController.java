@@ -23,4 +23,9 @@ public class FeatureFlagController {
     public FeatureFlagResponse createFeatureFlag(@Valid @RequestBody FeatureFlagRequest request) {
         return featureFlagService.createFeatureFlag(request);
     }
+
+    @GetMapping("/{flagKey}")
+    public FeatureFlagResponse getFeatureFlagByKey(@PathVariable String flagKey) {
+        return featureFlagService.getFeatureFlagByKey(flagKey);
+    }
 }
