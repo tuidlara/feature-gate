@@ -43,4 +43,10 @@ public class GlobalExceptionHandler {
     public String tratarFeatureFlagExistente(FeatureFlagAlreadyExistsException e) {
         return e.getMessage();
     }
+
+    @ExceptionHandler(ApplicationAlreadyExistsException.class)
+    @ResponseStatus(HttpStatus.CONFLICT)
+    public String tratarApplicationExistente(ApplicationAlreadyExistsException e) {
+        return e.getMessage();
+    }
 }
