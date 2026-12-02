@@ -3,9 +3,12 @@ package com.arthur.switchboard.service;
 import com.arthur.switchboard.dto.FeatureFlagRequest;
 import com.arthur.switchboard.dto.FeatureFlagResponse;
 import com.arthur.switchboard.dto.FeatureFlagUpdateRequest;
+import com.arthur.switchboard.entity.Application;
 import com.arthur.switchboard.entity.FeatureFlag;
+import com.arthur.switchboard.exception.ApplicationNotFoundException;
 import com.arthur.switchboard.exception.FeatureFlagAlreadyExistsException;
 import com.arthur.switchboard.exception.FeatureFlagNotFoundException;
+import com.arthur.switchboard.repository.ApplicationRepository;
 import com.arthur.switchboard.repository.FeatureFlagRepository;
 import org.springframework.stereotype.Service;
 
@@ -13,21 +16,32 @@ import org.springframework.stereotype.Service;
 public class FeatureFlagService {
 
     private final FeatureFlagRepository featureFlagRepository;
+    private final ApplicationRepository applicationRepository;
 
-    public FeatureFlagService(FeatureFlagRepository featureFlagRepository) {
+    public FeatureFlagService(FeatureFlagRepository featureFlagRepository, ApplicationRepository applicationRepository) {
         this.featureFlagRepository = featureFlagRepository;
+        this.applicationRepository = applicationRepository;
     }
 
-    public FeatureFlagResponse createFeatureFlag(FeatureFlagRequest request) {
+    public FeatureFlagResponse createFeatureFlag(
+            Long applicationId,
+            FeatureFlagRequest request) {
 
-        if (featureFlagRepository.findByFlagKey(request.flagKey()).isPresent()) {
+        Application application = applicationRepository.findById(applicationId)
+                .orElseThrow(() -> new ApplicationNotFoundException(
+                        "Aplicação não encontrada: " + applicationId
+                ));
+
+        if (featureFlagRepository.existsByApplication_IdAndFlagKey(
+                applicationId, request.flagKey())) {
             throw new FeatureFlagAlreadyExistsException(
-                    "Já existe uma feature flag com essa key."
+                    "Já existe uma feature flag com essa key nessa aplicação."
             );
         }
 
         FeatureFlag featureFlag = new FeatureFlag();
 
+        featureFlag.setApplication(application);
         featureFlag.setName(request.name());
         featureFlag.setFlagKey(request.flagKey());
         featureFlag.setDescription(request.description());
@@ -47,11 +61,14 @@ public class FeatureFlagService {
         );
     }
 
-    public FeatureFlagResponse getFeatureFlagByKey(String flagKey) {
+    public FeatureFlagResponse getFeatureFlagByKey(
+            Long applicationId,
+            String flagKey) {
 
-        FeatureFlag featureFlag = featureFlagRepository.findByFlagKey(flagKey)
+        FeatureFlag featureFlag = featureFlagRepository
+                .findByApplication_IdAndFlagKey(applicationId, flagKey)
                 .orElseThrow(() -> new FeatureFlagNotFoundException(
-                        "Feature flag não encontrada."
+                        "Feature flag não encontrada: " + flagKey
                 ));
 
         return new FeatureFlagResponse(
@@ -66,9 +83,13 @@ public class FeatureFlagService {
         );
     }
 
-    public FeatureFlagResponse updateFeatureFlag(String flagKey, FeatureFlagUpdateRequest request) {
+    public FeatureFlagResponse updateFeatureFlag(
+            Long applicationId,
+            String flagKey,
+            FeatureFlagUpdateRequest request) {
 
-        FeatureFlag featureFlag = featureFlagRepository.findByFlagKey(flagKey)
+        FeatureFlag featureFlag = featureFlagRepository
+                .findByApplication_IdAndFlagKey(applicationId, flagKey)
                 .orElseThrow(() -> new FeatureFlagNotFoundException(
                         "Feature flag não encontrada: " + flagKey
                 ));

@@ -7,5 +7,13 @@ import java.util.Optional;
 
 public interface FeatureFlagRepository extends JpaRepository<FeatureFlag, Long> {
 
-    Optional<FeatureFlag> findByFlagKey(String flagKey);
+    Optional<FeatureFlag> findByApplication_IdAndFlagKey(
+            Long applicationId,
+            String flagKey
+    );
+
+    boolean existsByApplication_IdAndFlagKey(
+            Long applicationId,
+            String flagKey
+    );
 }

@@ -3,11 +3,18 @@ package com.arthur.switchboard.entity;
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;
+
 import java.time.LocalDateTime;
 
 @Getter
 @Setter
 @Entity
+@Table(uniqueConstraints = {
+        @UniqueConstraint(
+                name = "uk_application_flag_key",
+                columnNames = {"application_id", "flag_key"}
+        )
+})
 public class FeatureFlag {
 
     @Id
@@ -21,7 +28,7 @@ public class FeatureFlag {
     @Column(nullable = false)
     private String name;
 
-    @Column(name = "flag_key", nullable = false, unique = true)
+    @Column(name = "flag_key", nullable = false)
     private String flagKey;
 
     @Column(nullable = false)

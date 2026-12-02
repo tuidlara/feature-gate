@@ -49,4 +49,10 @@ public class GlobalExceptionHandler {
     public String tratarApplicationExistente(ApplicationAlreadyExistsException e) {
         return e.getMessage();
     }
+
+    @ExceptionHandler(ApplicationNotFoundException.class)
+    @ResponseStatus(HttpStatus.NOT_FOUND)
+    public String tratarApplicationNaoEncontrada(ApplicationNotFoundException e) {
+        return e.getMessage();
+    }
 }

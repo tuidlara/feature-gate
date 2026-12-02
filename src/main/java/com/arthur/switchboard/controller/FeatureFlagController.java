@@ -9,7 +9,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
-@RequestMapping("/api/flags")
+@RequestMapping("/api")
 public class FeatureFlagController {
 
     private final FeatureFlagService featureFlagService;
@@ -19,19 +19,26 @@ public class FeatureFlagController {
         this.featureFlagService = featureFlagService;
     }
 
-    @PostMapping
+    @PostMapping("/applications/{applicationId}/flags")
     @ResponseStatus(HttpStatus.CREATED)
-    public FeatureFlagResponse createFeatureFlag(@Valid @RequestBody FeatureFlagRequest request) {
-        return featureFlagService.createFeatureFlag(request);
+    public FeatureFlagResponse createFeatureFlag(
+            @PathVariable Long applicationId,
+            @Valid @RequestBody FeatureFlagRequest request) {
+        return featureFlagService.createFeatureFlag(applicationId, request);
     }
 
-    @GetMapping("/{flagKey}")
-    public FeatureFlagResponse getFeatureFlagByKey(@PathVariable String flagKey) {
-        return featureFlagService.getFeatureFlagByKey(flagKey);
+    @GetMapping("/applications/{applicationId}/flags/{flagKey}")
+    public FeatureFlagResponse getFeatureFlagByKey(
+            @PathVariable Long applicationId,
+            @PathVariable String flagKey) {
+        return featureFlagService.getFeatureFlagByKey(applicationId, flagKey);
     }
 
-    @PutMapping("/{flagKey}")
-    public FeatureFlagResponse updateFeatureFlag(@PathVariable String flagKey, @Valid @RequestBody FeatureFlagUpdateRequest request) {
-        return featureFlagService.updateFeatureFlag(flagKey, request);
+    @PutMapping("/applications/{applicationId}/flags/{flagKey}")
+    public FeatureFlagResponse updateFeatureFlag(
+            @PathVariable Long applicationId,
+            @PathVariable String flagKey,
+            @Valid @RequestBody FeatureFlagUpdateRequest request) {
+        return featureFlagService.updateFeatureFlag(applicationId, flagKey, request);
     }
 }
