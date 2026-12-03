@@ -12,6 +12,8 @@ import com.arthur.switchboard.repository.ApplicationRepository;
 import com.arthur.switchboard.repository.FeatureFlagRepository;
 import org.springframework.stereotype.Service;
 
+import java.util.List;
+
 @Service
 public class FeatureFlagService {
 
@@ -111,5 +113,27 @@ public class FeatureFlagService {
                 updatedFeatureFlag.getCreatedAt(),
                 updatedFeatureFlag.getUpdatedAt()
         );
+    }
+
+    public List<FeatureFlagResponse> getAllFeatureFlags(Long applicationId) {
+        if (!applicationRepository.existsById(applicationId)) {
+            throw new ApplicationNotFoundException(
+                    "Aplicação não encontrada: " + applicationId
+            );
+        }
+
+        return featureFlagRepository.findAllByApplication_Id(applicationId)
+                .stream()
+                .map(featureFlag -> new FeatureFlagResponse(
+                        featureFlag.getId(),
+                        featureFlag.getName(),
+                        featureFlag.getFlagKey(),
+                        featureFlag.getDescription(),
+                        featureFlag.isEnabled(),
+                        featureFlag.getRolloutPercentage(),
+                        featureFlag.getCreatedAt(),
+                        featureFlag.getUpdatedAt()
+                ))
+                .toList();
     }
 }

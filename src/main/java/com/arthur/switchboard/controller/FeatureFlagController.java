@@ -8,6 +8,8 @@ import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.List;
+
 @RestController
 @RequestMapping("/api")
 public class FeatureFlagController {
@@ -40,5 +42,11 @@ public class FeatureFlagController {
             @PathVariable String flagKey,
             @Valid @RequestBody FeatureFlagUpdateRequest request) {
         return featureFlagService.updateFeatureFlag(applicationId, flagKey, request);
+    }
+
+    @GetMapping("/applications/{applicationId}/flags")
+    public List<FeatureFlagResponse> getAllFeatureFlags(
+            @PathVariable Long applicationId) {
+        return featureFlagService.getAllFeatureFlags(applicationId);
     }
 }
