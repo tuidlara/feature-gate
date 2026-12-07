@@ -1,5 +1,6 @@
 package com.arthur.switchboard.controller;
 
+import com.arthur.switchboard.dto.FeatureFlagEvaluationResponse;
 import com.arthur.switchboard.dto.FeatureFlagRequest;
 import com.arthur.switchboard.dto.FeatureFlagResponse;
 import com.arthur.switchboard.dto.FeatureFlagUpdateRequest;
@@ -48,5 +49,18 @@ public class FeatureFlagController {
     public List<FeatureFlagResponse> getAllFeatureFlags(
             @PathVariable Long applicationId) {
         return featureFlagService.getAllFeatureFlags(applicationId);
+    }
+
+    @GetMapping("/applications/{applicationId}/flags/{flagKey}/evaluate")
+    public FeatureFlagEvaluationResponse evaluateFeatureFlag(
+            @PathVariable Long applicationId,
+            @PathVariable String flagKey,
+            @RequestParam String userId) {
+
+        boolean enabled = featureFlagService.evaluateFeatureFlag(
+                applicationId, flagKey, userId
+        );
+
+        return new FeatureFlagEvaluationResponse(flagKey, enabled);
     }
 }

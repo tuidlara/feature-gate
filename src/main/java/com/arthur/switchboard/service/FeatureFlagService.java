@@ -136,4 +136,31 @@ public class FeatureFlagService {
                 ))
                 .toList();
     }
+
+    public boolean evaluateFeatureFlag(Long applicationId, String flagKey, String userId) {
+        if (!applicationRepository.existsById(applicationId)) {
+            throw new ApplicationNotFoundException(
+                    "Aplicação não encontrada: " + applicationId
+            );
+        }
+
+        FeatureFlag featureFlag = featureFlagRepository
+                .findByApplication_IdAndFlagKey(applicationId, flagKey)
+                .orElseThrow(() -> new FeatureFlagNotFoundException(
+                        "Feature flag não encontrada: " + flagKey
+                ));
+
+        if (!featureFlag.isEnabled()) {
+            return false;
+        }
+
+        //distribuir os usuários entre 100 grupos possíveis
+        int userPercentage = Math.floorMod(
+                (userId + flagKey).hashCode(),
+                100
+        );
+        return userPercentage < featureFlag.getRolloutPercentage();
+
+    }
+
 }
