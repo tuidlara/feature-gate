@@ -4,6 +4,7 @@ import com.arthur.switchboard.dto.FeatureFlagEvaluationResponse;
 import com.arthur.switchboard.dto.FeatureFlagRequest;
 import com.arthur.switchboard.dto.FeatureFlagResponse;
 import com.arthur.switchboard.dto.FeatureFlagUpdateRequest;
+import com.arthur.switchboard.security.ApplicationContext;
 import com.arthur.switchboard.service.FeatureFlagService;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
@@ -51,11 +52,12 @@ public class FeatureFlagController {
         return featureFlagService.getAllFeatureFlags(applicationId);
     }
 
-    @GetMapping("/applications/{applicationId}/flags/{flagKey}/evaluate")
+    @GetMapping("/flags/{flagKey}/evaluate")
     public FeatureFlagEvaluationResponse evaluateFeatureFlag(
-            @PathVariable Long applicationId,
             @PathVariable String flagKey,
             @RequestParam String userId) {
+
+        Long applicationId = ApplicationContext.get().getId();
 
         boolean enabled = featureFlagService.evaluateFeatureFlag(
                 applicationId, flagKey, userId

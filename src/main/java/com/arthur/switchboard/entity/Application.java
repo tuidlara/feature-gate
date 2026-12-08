@@ -21,4 +21,7 @@ public class Application {
 
     @OneToMany(mappedBy = "application")
     private List<FeatureFlag> featureFlags = new ArrayList<>();
+
+    @Column(nullable = false, unique = true)
+    private String apiKeyHash;
 }
