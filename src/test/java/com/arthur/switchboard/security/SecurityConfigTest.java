@@ -1,6 +1,8 @@
 package com.arthur.switchboard.security;
 
 import com.arthur.switchboard.entity.Admin;
+import com.arthur.switchboard.entity.Application;
+import com.arthur.switchboard.repository.ApplicationRepository;
 import com.arthur.switchboard.service.JwtService;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -21,6 +23,9 @@ class SecurityConfigTest {
     @Autowired
     private JwtService jwtService;
 
+    @Autowired
+    private ApplicationRepository applicationRepository;
+
     @Test
     void shouldAllowAccessWhenTokenIsValid() throws Exception {
         Admin admin = new Admin();
@@ -28,7 +33,13 @@ class SecurityConfigTest {
 
         String token = jwtService.gerarToken(admin);
 
-        mockMvc.perform(get("/api/applications/1/flags")
+        Application application = new Application();
+        application.setName("Minha API");
+        application.setApiKeyHash("hash-teste");
+
+        application = applicationRepository.save(application);
+
+        mockMvc.perform(get("/api/applications/" + application.getId() + "/flags")
                         .header("Authorization", "Bearer " + token))
                 .andExpect(status().isOk());
     }
