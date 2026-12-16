@@ -10,6 +10,8 @@ import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.test.web.servlet.MockMvc;
 
+import java.util.UUID;
+
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -34,8 +36,10 @@ class SecurityConfigTest {
         String token = jwtService.gerarToken(admin);
 
         Application application = new Application();
-        application.setName("Minha API");
-        application.setApiKeyHash("hash-teste");
+        String identificador = UUID.randomUUID().toString();
+
+        application.setName("Minha API " + identificador);
+        application.setApiKeyHash("hash-teste-" + identificador);
 
         application = applicationRepository.save(application);
 
