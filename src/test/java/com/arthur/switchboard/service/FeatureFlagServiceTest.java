@@ -1,6 +1,8 @@
 package com.arthur.switchboard.service;
 
 import com.arthur.switchboard.entity.FeatureFlag;
+import com.arthur.switchboard.exception.ApplicationNotFoundException;
+import com.arthur.switchboard.exception.FeatureFlagNotFoundException;
 import com.arthur.switchboard.repository.ApplicationRepository;
 import com.arthur.switchboard.repository.FeatureFlagRepository;
 import org.junit.jupiter.api.Test;
@@ -111,5 +113,34 @@ class FeatureFlagServiceTest {
         );
 
         assertEquals(firstResult, secondResult);
+    }
+
+    @Test
+    void shouldThrowExceptionWhenApplicationDoesNotExist() {
+        Long applicationId = 1L;
+
+        when(applicationRepository.existsById(applicationId)).thenReturn(false);
+
+        assertThrows(ApplicationNotFoundException.class, () ->
+                featureFlagService.evaluateFeatureFlag(
+                        applicationId, "new-checkout", "123"
+                )
+        );
+    }
+
+    @Test
+    void shouldThrowExceptionWhenFeatureFlagDoesNotExist() {
+        Long applicationId = 1L;
+        String flagKey = "new-checkout";
+
+        when(applicationRepository.existsById(applicationId)).thenReturn(true);
+        when(featureFlagRepository.findByApplication_IdAndFlagKey(applicationId, flagKey))
+                .thenReturn(Optional.empty());
+
+        assertThrows(FeatureFlagNotFoundException.class, () ->
+                featureFlagService.evaluateFeatureFlag(
+                        applicationId, flagKey, "123"
+                )
+        );
     }
 }
