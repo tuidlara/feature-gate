@@ -8,6 +8,7 @@ import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 
+import java.time.LocalDateTime;
 import java.util.HashMap;
 import java.util.Map;
 
@@ -16,7 +17,7 @@ public class GlobalExceptionHandler {
 
     @ExceptionHandler(MethodArgumentNotValidException.class)
     @ResponseStatus(HttpStatus.BAD_REQUEST)
-    public Map<String, String> tratarErroValidacao(MethodArgumentNotValidException e) {
+    public ErrorResponse tratarErroValidacao(MethodArgumentNotValidException e) {
 
         Map<String, String> erros = new HashMap<>();
 
@@ -24,49 +25,99 @@ public class GlobalExceptionHandler {
             erros.put(erroCampo.getField(), erroCampo.getDefaultMessage());
         });
 
-        return erros;
+        return new ErrorResponse(
+                HttpStatus.BAD_REQUEST.value(),
+                "Erro de validação",
+                LocalDateTime.now(),
+                erros
+        );
     }
 
     @ExceptionHandler(HttpMessageNotReadableException.class)
     @ResponseStatus(HttpStatus.BAD_REQUEST)
-    public String tratarErroLeituraJson(HttpMessageNotReadableException e) {
-        return "JSON inválido ou valor incompatível com o tipo esperado.";
+    public ErrorResponse tratarErroLeituraJson(HttpMessageNotReadableException e) {
+        return new ErrorResponse(
+                HttpStatus.BAD_REQUEST.value(),
+                "JSON inválido ou valor incompatível com o tipo esperado.",
+                LocalDateTime.now(),
+                null
+        );
     }
 
     @ExceptionHandler(FeatureFlagNotFoundException.class)
     @ResponseStatus(HttpStatus.NOT_FOUND)
-    public String tratarFeatureFlagNaoEncontrada(FeatureFlagNotFoundException e) {
-        return e.getMessage();
+    public ErrorResponse tratarFeatureFlagNaoEncontrada(FeatureFlagNotFoundException e) {
+        return new ErrorResponse(
+                HttpStatus.NOT_FOUND.value(),
+                e.getMessage(),
+                LocalDateTime.now(),
+                null
+        );
     }
 
     @ExceptionHandler(FeatureFlagAlreadyExistsException.class)
     @ResponseStatus(HttpStatus.CONFLICT)
-    public String tratarFeatureFlagExistente(FeatureFlagAlreadyExistsException e) {
-        return e.getMessage();
+    public ErrorResponse tratarFeatureFlagExistente(FeatureFlagAlreadyExistsException e) {
+        return new ErrorResponse(
+                HttpStatus.CONFLICT.value(),
+                e.getMessage(),
+                LocalDateTime.now(),
+                null);
     }
 
     @ExceptionHandler(ApplicationAlreadyExistsException.class)
     @ResponseStatus(HttpStatus.CONFLICT)
-    public String tratarApplicationExistente(ApplicationAlreadyExistsException e) {
-        return e.getMessage();
+    public ErrorResponse tratarApplicationExistente(ApplicationAlreadyExistsException e) {
+        return new ErrorResponse(
+                HttpStatus.CONFLICT.value(),
+                e.getMessage(),
+                LocalDateTime.now(),
+                null
+        );
     }
 
     @ExceptionHandler(ApplicationNotFoundException.class)
     @ResponseStatus(HttpStatus.NOT_FOUND)
-    public String tratarApplicationNaoEncontrada(ApplicationNotFoundException e) {
-        return e.getMessage();
+    public ErrorResponse tratarApplicationNaoEncontrada(ApplicationNotFoundException e) {
+        return new ErrorResponse(
+                HttpStatus.NOT_FOUND.value(),
+                e.getMessage(),
+                LocalDateTime.now(),
+                null
+        );
     }
 
     @ExceptionHandler(AdminAlreadyExistsException.class)
     @ResponseStatus(HttpStatus.CONFLICT)
-    public String tratarAdminExistente(AdminAlreadyExistsException e) {
-        return e.getMessage();
+    public ErrorResponse tratarAdminExistente(AdminAlreadyExistsException e) {
+        return new ErrorResponse(
+                HttpStatus.CONFLICT.value(),
+                e.getMessage(),
+                LocalDateTime.now(),
+                null
+        );
     }
 
     @ExceptionHandler(BadCredentialsException.class)
     @ResponseStatus(HttpStatus.UNAUTHORIZED)
-    public String tratarCredenciaisInvalidas(BadCredentialsException e) {
-        return e.getMessage();
+    public ErrorResponse tratarCredenciaisInvalidas(BadCredentialsException e) {
+        return new ErrorResponse(
+                HttpStatus.UNAUTHORIZED.value(),
+                e.getMessage(),
+                LocalDateTime.now(),
+                null
+        );
+    }
+
+    @ExceptionHandler(Exception.class)
+    @ResponseStatus(HttpStatus.INTERNAL_SERVER_ERROR)
+    public ErrorResponse tratarErroInterno(Exception e) {
+        return new ErrorResponse(
+                HttpStatus.INTERNAL_SERVER_ERROR.value(),
+                "Ocorreu um erro interno no servidor.",
+                LocalDateTime.now(),
+                null
+        );
     }
 }
 
