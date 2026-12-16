@@ -14,6 +14,7 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.*;
+import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 @ExtendWith(MockitoExtension.class)
@@ -142,5 +143,24 @@ class FeatureFlagServiceTest {
                         applicationId, flagKey, "123"
                 )
         );
+    }
+
+    @Test
+    void shouldNotFindFeatureFlagFromAnotherApplication() {
+        Long applicationId = 2L;
+        String flagKey = "new-checkout";
+
+        when(applicationRepository.existsById(applicationId)).thenReturn(true);
+        when(featureFlagRepository.findByApplication_IdAndFlagKey(applicationId, flagKey))
+                .thenReturn(Optional.empty());
+
+        assertThrows(FeatureFlagNotFoundException.class, () ->
+                featureFlagService.evaluateFeatureFlag(
+                        applicationId, flagKey, "123"
+                )
+        );
+
+        verify(featureFlagRepository)
+                .findByApplication_IdAndFlagKey(applicationId, flagKey);
     }
 }
