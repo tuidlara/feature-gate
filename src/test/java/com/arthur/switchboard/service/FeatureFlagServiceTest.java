@@ -14,8 +14,7 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.*;
-import static org.mockito.Mockito.verify;
-import static org.mockito.Mockito.when;
+import static org.mockito.Mockito.*;
 
 @ExtendWith(MockitoExtension.class)
 class FeatureFlagServiceTest {
@@ -162,5 +161,35 @@ class FeatureFlagServiceTest {
 
         verify(featureFlagRepository)
                 .findByApplication_IdAndFlagKey(applicationId, flagKey);
+    }
+
+    @Test
+    void shouldDeleteFeatureFlagWhenItExists() {
+        Long applicationId = 1L;
+        String flagKey = "new-checkout";
+
+        FeatureFlag featureFlag = new FeatureFlag();
+
+        when(featureFlagRepository.findByApplication_IdAndFlagKey(applicationId, flagKey))
+                .thenReturn(Optional.of(featureFlag));
+
+        featureFlagService.deleteFeatureFlag(applicationId, flagKey);
+
+        verify(featureFlagRepository).delete(featureFlag);
+    }
+
+    @Test
+    void shouldThrowExceptionWhenDeletingNonexistentFeatureFlag() {
+        Long applicationId = 1L;
+        String flagKey = "new-checkout";
+
+        when(featureFlagRepository.findByApplication_IdAndFlagKey(applicationId, flagKey))
+                .thenReturn(Optional.empty());
+
+        assertThrows(FeatureFlagNotFoundException.class, () ->
+                featureFlagService.deleteFeatureFlag(applicationId, flagKey)
+        );
+
+        verify(featureFlagRepository, never()).delete(org.mockito.ArgumentMatchers.any());
     }
 }

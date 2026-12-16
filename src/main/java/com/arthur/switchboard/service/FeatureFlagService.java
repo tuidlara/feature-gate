@@ -115,6 +115,16 @@ public class FeatureFlagService {
         );
     }
 
+    public void deleteFeatureFlag(Long applicationId, String flagKey) {
+        FeatureFlag featureFlag = featureFlagRepository
+                .findByApplication_IdAndFlagKey(applicationId, flagKey)
+                .orElseThrow(() -> new FeatureFlagNotFoundException(
+                        "Feature flag não encontrada: " + flagKey
+                ));
+
+        featureFlagRepository.delete(featureFlag);
+    }
+
     public List<FeatureFlagResponse> getAllFeatureFlags(Long applicationId) {
         if (!applicationRepository.existsById(applicationId)) {
             throw new ApplicationNotFoundException(

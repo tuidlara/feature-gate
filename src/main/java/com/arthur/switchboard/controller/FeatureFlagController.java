@@ -46,6 +46,14 @@ public class FeatureFlagController {
         return featureFlagService.updateFeatureFlag(applicationId, flagKey, request);
     }
 
+    @DeleteMapping("/applications/{applicationId}/flags/{flagKey}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void deleteFeatureFlag(
+            @PathVariable Long applicationId,
+            @PathVariable String flagKey) {
+        featureFlagService.deleteFeatureFlag(applicationId, flagKey);
+    }
+
     @GetMapping("/applications/{applicationId}/flags")
     public List<FeatureFlagResponse> getAllFeatureFlags(
             @PathVariable Long applicationId) {
