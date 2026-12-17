@@ -28,7 +28,7 @@ public class ApplicationService {
 
         if (applicationRepository.existsByName(request.name())) {
             throw new ApplicationAlreadyExistsException(
-                    "Já existe uma aplicação com esse nome." + request.name()
+                    "Já existe uma aplicação com esse nome: " + request.name()
             );
         }
 
