@@ -10,6 +10,7 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import com.arthur.switchboard.dto.FeatureFlagCache;
 
 import java.util.Optional;
 
@@ -28,18 +29,20 @@ class FeatureFlagServiceTest {
     @InjectMocks
     private FeatureFlagService featureFlagService;
 
+    @Mock
+    private FeatureFlagCacheService featureFlagCacheService;
+
     @Test
     void shouldReturnFalseWhenFeatureFlagIsDisabled() {
         Long applicationId = 1L;
         String flagKey = "new-checkout";
         String userId = "123";
 
-        FeatureFlag featureFlag = new FeatureFlag();
-        featureFlag.setEnabled(false);
+        FeatureFlagCache featureFlag = new FeatureFlagCache(false, 100);
 
         when(applicationRepository.existsById(applicationId)).thenReturn(true);
-        when(featureFlagRepository.findByApplication_IdAndFlagKey(applicationId, flagKey))
-                .thenReturn(Optional.of(featureFlag));
+        when(featureFlagCacheService.getCachedFeatureFlag(applicationId, flagKey))
+                .thenReturn(featureFlag);
 
         boolean result = featureFlagService.evaluateFeatureFlag(
                 applicationId, flagKey, userId
@@ -54,13 +57,11 @@ class FeatureFlagServiceTest {
         String flagKey = "new-checkout";
         String userId = "123";
 
-        FeatureFlag featureFlag = new FeatureFlag();
-        featureFlag.setEnabled(true);
-        featureFlag.setRolloutPercentage(100);
+        FeatureFlagCache featureFlag = new FeatureFlagCache(true, 100);
 
         when(applicationRepository.existsById(applicationId)).thenReturn(true);
-        when(featureFlagRepository.findByApplication_IdAndFlagKey(applicationId, flagKey))
-                .thenReturn(Optional.of(featureFlag));
+        when(featureFlagCacheService.getCachedFeatureFlag(applicationId, flagKey))
+                .thenReturn(featureFlag);
 
         boolean result = featureFlagService.evaluateFeatureFlag(
                 applicationId, flagKey, userId
@@ -75,13 +76,11 @@ class FeatureFlagServiceTest {
         String flagKey = "new-checkout";
         String userId = "123";
 
-        FeatureFlag featureFlag = new FeatureFlag();
-        featureFlag.setEnabled(true);
-        featureFlag.setRolloutPercentage(0);
+        FeatureFlagCache featureFlag = new FeatureFlagCache(true, 0);
 
         when(applicationRepository.existsById(applicationId)).thenReturn(true);
-        when(featureFlagRepository.findByApplication_IdAndFlagKey(applicationId, flagKey))
-                .thenReturn(Optional.of(featureFlag));
+        when(featureFlagCacheService.getCachedFeatureFlag(applicationId, flagKey))
+                .thenReturn(featureFlag);
 
         boolean result = featureFlagService.evaluateFeatureFlag(
                 applicationId, flagKey, userId
@@ -96,13 +95,11 @@ class FeatureFlagServiceTest {
         String flagKey = "new-checkout";
         String userId = "123";
 
-        FeatureFlag featureFlag = new FeatureFlag();
-        featureFlag.setEnabled(true);
-        featureFlag.setRolloutPercentage(50);
+        FeatureFlagCache featureFlag = new FeatureFlagCache(true, 50);
 
         when(applicationRepository.existsById(applicationId)).thenReturn(true);
-        when(featureFlagRepository.findByApplication_IdAndFlagKey(applicationId, flagKey))
-                .thenReturn(Optional.of(featureFlag));
+        when(featureFlagCacheService.getCachedFeatureFlag(applicationId, flagKey))
+                .thenReturn(featureFlag);
 
         boolean firstResult = featureFlagService.evaluateFeatureFlag(
                 applicationId, flagKey, userId
@@ -134,8 +131,10 @@ class FeatureFlagServiceTest {
         String flagKey = "new-checkout";
 
         when(applicationRepository.existsById(applicationId)).thenReturn(true);
-        when(featureFlagRepository.findByApplication_IdAndFlagKey(applicationId, flagKey))
-                .thenReturn(Optional.empty());
+        when(featureFlagCacheService.getCachedFeatureFlag(applicationId, flagKey))
+                .thenThrow(new FeatureFlagNotFoundException(
+                        "Feature flag não encontrada: " + flagKey
+                ));
 
         assertThrows(FeatureFlagNotFoundException.class, () ->
                 featureFlagService.evaluateFeatureFlag(
@@ -150,17 +149,16 @@ class FeatureFlagServiceTest {
         String flagKey = "new-checkout";
 
         when(applicationRepository.existsById(applicationId)).thenReturn(true);
-        when(featureFlagRepository.findByApplication_IdAndFlagKey(applicationId, flagKey))
-                .thenReturn(Optional.empty());
+        when(featureFlagCacheService.getCachedFeatureFlag(applicationId, flagKey))
+                .thenThrow(new FeatureFlagNotFoundException(
+                        "Feature flag não encontrada: " + flagKey
+                ));
 
         assertThrows(FeatureFlagNotFoundException.class, () ->
                 featureFlagService.evaluateFeatureFlag(
                         applicationId, flagKey, "123"
                 )
         );
-
-        verify(featureFlagRepository)
-                .findByApplication_IdAndFlagKey(applicationId, flagKey);
     }
 
     @Test

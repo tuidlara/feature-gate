@@ -1,5 +1,6 @@
 package com.arthur.switchboard.service;
 
+import com.arthur.switchboard.dto.FeatureFlagCache;
 import com.arthur.switchboard.dto.FeatureFlagRequest;
 import com.arthur.switchboard.dto.FeatureFlagResponse;
 import com.arthur.switchboard.dto.FeatureFlagUpdateRequest;
@@ -11,6 +12,8 @@ import com.arthur.switchboard.exception.FeatureFlagNotFoundException;
 import com.arthur.switchboard.repository.ApplicationRepository;
 import com.arthur.switchboard.repository.FeatureFlagRepository;
 import org.springframework.stereotype.Service;
+import org.springframework.cache.annotation.Cacheable;
+import org.springframework.cache.annotation.CacheEvict;
 
 import java.util.List;
 
@@ -19,10 +22,28 @@ public class FeatureFlagService {
 
     private final FeatureFlagRepository featureFlagRepository;
     private final ApplicationRepository applicationRepository;
+    private final FeatureFlagCacheService featureFlagCacheService;
 
-    public FeatureFlagService(FeatureFlagRepository featureFlagRepository, ApplicationRepository applicationRepository) {
+    public FeatureFlagService(
+            FeatureFlagRepository featureFlagRepository,
+            ApplicationRepository applicationRepository, FeatureFlagCacheService featureFlagCacheService
+    ) {
         this.featureFlagRepository = featureFlagRepository;
         this.applicationRepository = applicationRepository;
+        this.featureFlagCacheService = featureFlagCacheService;
+    }
+
+    private FeatureFlag findFeatureFlag(Long applicationId, String flagKey) {
+        return featureFlagRepository
+                .findByApplication_IdAndFlagKey(applicationId, flagKey)
+                .orElseThrow(() -> new FeatureFlagNotFoundException(
+                        "Feature flag não encontrada: " + flagKey
+                ));
+    }
+
+    @Cacheable(value = "featureFlags", key = "#applicationId + ':' + #flagKey")
+    public FeatureFlag getCachedFeatureFlag(Long applicationId, String flagKey) {
+        return findFeatureFlag(applicationId, flagKey);
     }
 
     public FeatureFlagResponse createFeatureFlag(
@@ -85,6 +106,7 @@ public class FeatureFlagService {
         );
     }
 
+    @CacheEvict(value = "featureFlags", key = "#applicationId + ':' + #flagKey")
     public FeatureFlagResponse updateFeatureFlag(
             Long applicationId,
             String flagKey,
@@ -115,6 +137,7 @@ public class FeatureFlagService {
         );
     }
 
+    @CacheEvict(value = "featureFlags", key = "#applicationId + ':' + #flagKey")
     public void deleteFeatureFlag(Long applicationId, String flagKey) {
         FeatureFlag featureFlag = featureFlagRepository
                 .findByApplication_IdAndFlagKey(applicationId, flagKey)
@@ -154,23 +177,19 @@ public class FeatureFlagService {
             );
         }
 
-        FeatureFlag featureFlag = featureFlagRepository
-                .findByApplication_IdAndFlagKey(applicationId, flagKey)
-                .orElseThrow(() -> new FeatureFlagNotFoundException(
-                        "Feature flag não encontrada: " + flagKey
-                ));
+        FeatureFlagCache featureFlag = featureFlagCacheService
+                .getCachedFeatureFlag(applicationId, flagKey);
 
-        if (!featureFlag.isEnabled()) {
+        if (!featureFlag.enabled()) {
             return false;
         }
 
-        //distribuir os usuários entre 100 grupos possíveis
         int userPercentage = Math.floorMod(
                 (userId + flagKey).hashCode(),
                 100
         );
-        return userPercentage < featureFlag.getRolloutPercentage();
 
+        return userPercentage < featureFlag.rolloutPercentage();
     }
 
 }
