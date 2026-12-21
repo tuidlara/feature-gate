@@ -14,8 +14,9 @@ A feature flag management API built with Java and Spring Boot. Switchboard allow
 - Cache eviction when feature flags are updated or deleted.
 - Login rate limiting.
 - Request validation and centralized exception handling.
+- Database versioning and migrations with Flyway.
 - Swagger/OpenAPI documentation.
-- Unit tests.
+- Automated tests.
 
 ## Tech Stack
 
@@ -24,11 +25,13 @@ A feature flag management API built with Java and Spring Boot. Switchboard allow
 - Spring Security
 - Spring Data JPA
 - PostgreSQL
+- Flyway
 - Redis
 - Bucket4j
 - Maven
 - Docker & Docker Compose
 - JUnit 5 and Mockito
+- H2 (testing)
 - Springdoc OpenAPI
 
 ## Authentication
@@ -53,6 +56,25 @@ The evaluation considers:
 - Whether the feature flag is enabled.
 - Its configured rollout percentage.
 - A deterministic user-based calculation to ensure consistent results for the same user and flag.
+
+## Database Migrations
+
+Switchboard uses Flyway to manage database schema changes.
+
+Migration files are stored in:
+
+`src/main/resources/db/migration`
+
+Each migration is versioned and executed automatically when the application starts.
+
+Example:
+
+```text
+V1__create_initial_schema.sql
+V2__add_new_column.sql
+```
+
+Hibernate uses `ddl-auto=validate` to verify that the database schema matches the application entities.
 
 ## API Documentation
 
@@ -89,7 +111,7 @@ Build and start the services:
 docker compose up --build -d
 ```
 
-This starts the API, PostgreSQL database, and Redis.
+This starts the API, PostgreSQL database, and Redis. Flyway automatically applies pending database migrations.
 
 The API will be available at:
 
@@ -97,8 +119,10 @@ The API will be available at:
 
 ## Running Tests
 
+Tests use an in-memory H2 database, so a separate PostgreSQL instance is not required.
+
 Execute the test suite with Maven:
 
 ```bash
-./mvnw test
+./mvnw clean test
 ```
