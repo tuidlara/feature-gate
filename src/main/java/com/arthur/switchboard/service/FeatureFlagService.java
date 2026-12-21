@@ -12,7 +12,6 @@ import com.arthur.switchboard.exception.FeatureFlagNotFoundException;
 import com.arthur.switchboard.repository.ApplicationRepository;
 import com.arthur.switchboard.repository.FeatureFlagRepository;
 import org.springframework.stereotype.Service;
-import org.springframework.cache.annotation.Cacheable;
 import org.springframework.cache.annotation.CacheEvict;
 
 import java.util.List;
@@ -31,19 +30,6 @@ public class FeatureFlagService {
         this.featureFlagRepository = featureFlagRepository;
         this.applicationRepository = applicationRepository;
         this.featureFlagCacheService = featureFlagCacheService;
-    }
-
-    private FeatureFlag findFeatureFlag(Long applicationId, String flagKey) {
-        return featureFlagRepository
-                .findByApplication_IdAndFlagKey(applicationId, flagKey)
-                .orElseThrow(() -> new FeatureFlagNotFoundException(
-                        "Feature flag não encontrada: " + flagKey
-                ));
-    }
-
-    @Cacheable(value = "featureFlags", key = "#applicationId + ':' + #flagKey")
-    public FeatureFlag getCachedFeatureFlag(Long applicationId, String flagKey) {
-        return findFeatureFlag(applicationId, flagKey);
     }
 
     public FeatureFlagResponse createFeatureFlag(
